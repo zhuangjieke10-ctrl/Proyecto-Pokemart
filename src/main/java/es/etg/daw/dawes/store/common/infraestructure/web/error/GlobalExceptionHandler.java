@@ -8,16 +8,16 @@ import java.util.Map;
 
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice 
+import es.etg.daw.dawes.store.pokemon.domain.error.EntityNotFoundException.EntityNotFoundException;
+
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
@@ -41,15 +41,34 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
-    //Error de NullPointerException → 500 
+    // JSON mal escrito o con tipos incorrectos → 400 Bad Request
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleMalformedRequest(HttpMessageNotReadableException ex) {
+        return buildProblem(ApiError.MALFORMED);
+    }
+
+    // Entidad no encontrada (por ejemplo PokemonNotFoundException) → 404 Not Found
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ProblemDetail handleNotFound(EntityNotFoundException ex) {
+        ProblemDetail pd = buildProblem(ApiError.NOT_FOUND);
+        pd.setDetail(ex.getMessage());
+        return pd;
+    }
+
+    //Error de NullPointerException → 500
     @ExceptionHandler(NullPointerException.class)
     public ProblemDetail nullPointerHandler(NullPointerException nfe) {
         return buildProblem(ApiError.INTERNAL);
     }
 
-    // Otros errores → 500 
+    // Otros errores → 500
+    // Las excepciones propias de Spring (ruta inexistente 404, metodo no permitido 405, etc.)
+    // ya traen su ProblemDetail con el codigo correcto, asi que se devuelve tal cual
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGenericException(Exception ex) {
+        if(ex instanceof ErrorResponse errorResponse){
+            return errorResponse.getBody();
+        }
         return buildProblem(ApiError.GENERIC);
     }
 

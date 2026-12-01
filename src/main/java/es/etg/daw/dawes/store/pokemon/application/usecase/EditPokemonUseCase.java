@@ -17,7 +17,7 @@ public class EditPokemonUseCase {
     Optional <Pokemon> resultado = pokemonRepository.getById(command.id());
 
     if (resultado.isEmpty()) {
-        throw new PokemonNotFoundException();
+        throw new PokemonNotFoundException(command.id());
     }
 
     Pokemon pokemon = resultado.get();

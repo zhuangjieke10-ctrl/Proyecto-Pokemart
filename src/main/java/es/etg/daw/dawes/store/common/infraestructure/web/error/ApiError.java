@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
  */
 public enum ApiError {
     VALIDATION   (HttpStatus.BAD_REQUEST,             "error.validation"),
+    MALFORMED    (HttpStatus.BAD_REQUEST,             "error.malformed"),
+    NOT_FOUND    (HttpStatus.NOT_FOUND,               "error.notfound"),
     INTERNAL     (HttpStatus.INTERNAL_SERVER_ERROR,   "error.internal"),
     GENERIC      (HttpStatus.INTERNAL_SERVER_ERROR,   "error.generic");
 
@@ -33,4 +35,4 @@ public enum ApiError {
     public String getDetailKey() {
         return prefix + DETAIL_SUFFIX;
     }
-}
+}

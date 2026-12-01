@@ -1,10 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
 <head>
-    <title>Eliminar Pokemon</title>
     <meta charset="UTF-8">
+    <title>Eliminar Pokemon</title>
 </head>
-<form id="deleteForm" method="POST" onsubmit="this.action='/pokemons/' + document.getElementById('pokemonId').value;">
-    <input type="hidden" name="_method" value="DELETE">
-    <label for="pokemonId">ID del Pokémon a eliminar:</label>
-    <input type="number" id="pokemonId" placeholder="Ej: 25" required>
-    <button type="submit">Eliminar Pokémon</button>
-</form>
+<body>
+    <h1>Eliminar Pokemon</h1>
+
+    <form id="deleteForm">
+        <label for="pokemonId">ID del Pokemon a eliminar:</label>
+        <input type="number" id="pokemonId" placeholder="Ej: 2" min="1" required>
+        <button type="submit">Eliminar Pokemon</button>
+    </form>
+
+    <p id="estado"></p>
+    <pre id="resultado"></pre>
+
+    <script>
+        // Los formularios HTML solo envian GET y POST, por eso el DELETE se hace con fetch
+        document.getElementById('deleteForm').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const id = document.getElementById('pokemonId').value;
+            document.getElementById('resultado').textContent = '';
+
+            try{
+                const respuesta = await fetch('/api/v1/pokemons/' + id, { method: 'DELETE' });
+
+                if(respuesta.status === 204){
+                    document.getElementById('estado').textContent = '204 - Pokemon ' + id + ' eliminado';
+                }else{
+                    const error = await respuesta.json();
+                    document.getElementById('estado').textContent = respuesta.status + ' - Error';
+                    document.getElementById('resultado').textContent = JSON.stringify(error, null, 2);
+                }
+            }catch(error){
+                document.getElementById('estado').textContent = 'No se ha podido conectar con el servidor';
+            }
+        });
+    </script>
+</body>
+</html>

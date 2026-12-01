@@ -7,7 +7,7 @@
 <body>
     <h1>Crear Pokemon</h1>
 
-    <form action="/pokemons" method="post">
+    <form id="crearForm">
         <label for="nombre">Nombre:</label>
         <input type="text" id="nombre" name="nombre" required>
         <br><br>
@@ -36,5 +36,37 @@
 
         <button type="submit">Crear Pokemon</button>
     </form>
+
+    <h2>Respuesta del servidor</h2>
+    <p id="estado"></p>
+    <pre id="resultado"></pre>
+
+    <script>
+        // La API REST espera JSON, asi que se envia el formulario con fetch en lugar del envio normal
+        document.getElementById('crearForm').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+
+            const pokemon = {
+                nombre: document.getElementById('nombre').value,
+                tipo: document.getElementById('tipo').value,
+                foto: document.getElementById('foto').value,
+                precio: parseFloat(document.getElementById('precio').value)
+            };
+
+            try{
+                const respuesta = await fetch('/api/v1/pokemons', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pokemon)
+                });
+
+                const datos = await respuesta.json();
+                document.getElementById('estado').textContent = respuesta.status + (respuesta.ok ? ' - Pokemon creado' : ' - Error');
+                document.getElementById('resultado').textContent = JSON.stringify(datos, null, 2);
+            }catch(error){
+                document.getElementById('estado').textContent = 'No se ha podido conectar con el servidor';
+            }
+        });
+    </script>
 </body>
 </html>

@@ -16,9 +16,9 @@ public class DeletePokemonUseCase {
     Optional <Pokemon> resultado = pokemonRepository.getById(id);
 
         if (resultado.isEmpty())
-            throw new PokemonNotFoundException();
+            throw new PokemonNotFoundException(id);
         
     pokemonRepository.deleteById(id);
         
     }
-}
+}
