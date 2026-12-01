@@ -1,64 +1,67 @@
 package es.etg.daw.dawes.store.common.infraestructure.web.error;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@ControllerAdvice
+@RestControllerAdvice 
 public class GlobalExceptionHandler {
 
+    private final MessageSource messageSource;
 
-    //Aquí procesamos las excpciones de tipo NullPointer que se den en toda la aplicación de forma global.
-	@ExceptionHandler(NullPointerException.class)
-	public ResponseEntity<String> nullPointerHandler(NullPointerException nfe) {
-        String msg = nfe.getMessage();
-		CustomResponse cr = new CustomResponse(LocalDateTime.now(), HttpStatus.INTERNAL_SERVER_ERROR, msg);
-
-        String html = buildErrorHtml(cr);
-
-
-		return ResponseEntity
-                .status(cr.getStatus())
-                .contentType(MediaType.TEXT_HTML) // Necesario para que el navegador sepa el formato de la respuesta (html)
-                .body(html);
-	}
-
-    private String buildErrorHtml(CustomResponse cr) {
-        return """
-                <!DOCTYPE html>
-                <html lang="es">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>Error interno en el servidor</title>
-                </head>
-                <body>
-                    <div class="card">
-                        <h1>Se ha producido un error</h1>
-                        <dl>
-                            <dt>Fecha</dt>   <dd>%s</dd>
-                            <dt>Código</dt>  <dd>%s - %s</dd>
-                            <dt>Mensaje</dt> <dd>%s</dd>
-                        </dl>
-                    </div>
-                </body>
-                </html>
-                """.formatted(
-                        escapeHtml(String.valueOf(cr.getDate())),
-                        cr.getStatus().value(),
-                        escapeHtml(cr.getStatus().getReasonPhrase()),
-                        escapeHtml(cr.getMessage()));
+    public GlobalExceptionHandler(MessageSource messageSource) {
+        this.messageSource = messageSource;
     }
 
-    private String escapeHtml(String s) {
-        if (s == null) return "";
-        return s.replace("&", "&amp;")
-                .replace("<", "&lt;")
-                .replace(">", "&gt;")
-                .replace("\"", "&quot;")
-                .replace("'", "&#39;");
+    // Error de validación de @Valid → 400 Bad Request
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidationExceptions(MethodArgumentNotValidException ex) {
+
+        Map<String, List<String>> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.computeIfAbsent(error.getField(), k -> new ArrayList<>())
+                      .add(error.getDefaultMessage())
+        );
+
+        ProblemDetail pd = buildProblem(ApiError.VALIDATION);
+        pd.setProperty("errors", errors);
+        return pd;
+    }
+
+    //Error de NullPointerException → 500 
+    @ExceptionHandler(NullPointerException.class)
+    public ProblemDetail nullPointerHandler(NullPointerException nfe) {
+        return buildProblem(ApiError.INTERNAL);
+    }
+
+    // Otros errores → 500 
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleGenericException(Exception ex) {
+        return buildProblem(ApiError.GENERIC);
+    }
+
+    private ProblemDetail buildProblem(ApiError error) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                error.getStatus(), getMessage(error.getDetailKey()));
+        pd.setTitle(getMessage(error.getTitleKey()));
+        pd.setProperty("timestamp", LocalDateTime.now());
+        return pd;
+    }
+
+    private String getMessage(String key) {
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
     }
 }

@@ -1,14 +1,16 @@
 package es.etg.daw.dawes.store.pokemon.infraestructure.web.mvc.controller;
 
+import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.HtmlUtils;
 
 import es.etg.daw.dawes.store.pokemon.application.command.CreatePokemonCommand;
@@ -34,8 +36,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 
-@Controller 
-@RequestMapping ("/pokemons")
+@RestController  
+@RequestMapping ("/api/v1/pokemons")
 @RequiredArgsConstructor 
 
 public class PokemonController {
@@ -47,108 +49,72 @@ public class PokemonController {
 
     private final PokemonMapper pokemonMapper;
     
-    @GetMapping
-    @ResponseBody 
-    public String listPokemon() {
+  @GetMapping
+  public ResponseEntity<List<PokemonResponse>> allPokemon() {
+      List<PokemonResponse> pokemons = listPokemonService.listarPokemons()
+              .stream()
+              .map(pokemonMapper::toResponse)
+              .toList();
+      return ResponseEntity.ok(pokemons);
+  }
 
-        List<Pokemon> pokemons = listPokemonService.listarPokemons();
+  @PostMapping
+  public ResponseEntity<PokemonResponse> createPokemon(
+          @Valid @RequestBody PokemonRequest request) {
 
-      StringBuilder html = new StringBuilder();
-      html.append(
-        """
-        <html>
-          <body>
-        """
-      );
+      CreatePokemonCommand comando = pokemonMapper.toCommand(request);
+      Pokemon pokemon = createPokemonService.createPokemon(comando);
+      PokemonResponse response = pokemonMapper.toResponse(pokemon);
 
-      for (Pokemon pokemon : pokemons) {
-          html.append(
-            """
-              <div>
-                <p>ID: %s</p>
-                <p>Nombre: %s</p>
-                <p>Tipo: %s</p>
-                <p>Precio: %s</p>
-                <p>Fecha creada: %s</p>
-              </div>
-            """.formatted(pokemon.getId(), pokemon.getNombre(), pokemon.getTipo(), pokemon.getPrecio(), pokemon.getCreatedAt())
-          );
-      }
-      html.append(
-          """
-                  </body>
-              </html>
-          """
-          
-      );
+      URI location = ServletUriComponentsBuilder
+              .fromCurrentRequest()
+              .path("/{id}")
+              .buildAndExpand(pokemon.getId())
+              .toUri();
+
+      return ResponseEntity.created(location).body(response);
+  }
+
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> deletePokemon(@PathVariable int id) {
+      deletePokemonService.delete(id);
+      return ResponseEntity.noContent().build();
+  }
+
+  @PutMapping("/{id}")
+  public ResponseEntity<PokemonResponse> editPokemon(
+          @PathVariable int id,
+          @Valid @RequestBody PokemonRequest pokemonRequest) {
+
+      EditPokemonCommand comando = pokemonMapper.toCommand(id, pokemonRequest);
+      Pokemon pokemon = editPokemonService.update(comando);
+      return ResponseEntity.ok(pokemonMapper.toResponse(pokemon));
+  }
+
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  @ResponseBody
+  public String handleValidationExceptions(MethodArgumentNotValidException ex) {
+
+      StringBuilder html = new StringBuilder(256);
+      html.append("<!DOCTYPE html>")
+          .append("<html lang=\"es\"><head><meta charset=\"UTF-8\">")
+          .append("<title>Errores de validación</title></head><body>")
+          .append("<h1>Errores de validación</h1>")
+          .append("<ul>");
+
+      ex.getBindingResult().getAllErrors().forEach(error -> {
+          String field   = (error instanceof FieldError fe) ? fe.getField() : error.getObjectName();
+          String message = error.getDefaultMessage();
+
+          html.append("<li><strong>")
+              .append(HtmlUtils.htmlEscape(field))
+              .append("</strong>: ")
+              .append(HtmlUtils.htmlEscape(message))
+              .append("</li>");
+      });
+
+      html.append("</ul></body></html>");
       return html.toString();
-    }
-
-    @PostMapping
-    @ResponseBody
-    public String createPokemon(
-                        @Valid
-                        PokemonRequest request) {
-        CreatePokemonCommand commando = pokemonMapper.toCommand(request);
-
-        Pokemon pokemon = createPokemonService.createPokemon(commando);
-        
-        return """
-            <!DOCTYPE html>
-            <html lang="es">
-              <head>
-                <meta charset="UTF-8">
-                <title>Pokemon</title>
-              </head>
-              <body>
-                <h1>Pokemon: %s - %s</h1>
-                <p>Tipo: %s </p>
-                <p>Precio: %s </p>
-                <p>Creado el: %s </p>
-              </body>
-            </html>
-            """.formatted(pokemon.getId(), pokemon.getNombre(), pokemon.getTipo(), pokemon.getPrecio(), pokemon.getCreatedAt());
-    }
-
-    @DeleteMapping ("/{id}")
-    @ResponseBody 
-    public ResponseEntity<?> deletePokemon(@PathVariable int id){
-        deletePokemonService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PutMapping("/{id}")
-    @ResponseBody 
-    public PokemonResponse editPokemon(@PathVariable int id, @Valid @RequestBody PokemonRequest pokemonRequest){
-        EditPokemonCommand comando = pokemonMapper.toCommand(id, pokemonRequest);
-        Pokemon pokemon = editPokemonService.update(comando);
-        return  pokemonMapper.toResponse(pokemon); //Respuesta
-    }
-
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseBody
-    public String handleValidationExceptions(MethodArgumentNotValidException ex) {
-
-        StringBuilder html = new StringBuilder(256);
-        html.append("<!DOCTYPE html>")
-            .append("<html lang=\"es\"><head><meta charset=\"UTF-8\">")
-            .append("<title>Errores de validación</title></head><body>")
-            .append("<h1>Errores de validación</h1>")
-            .append("<ul>");
-
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            String field   = (error instanceof FieldError fe) ? fe.getField() : error.getObjectName();
-            String message = error.getDefaultMessage();
-
-            html.append("<li><strong>")
-                .append(HtmlUtils.htmlEscape(field))
-                .append("</strong>: ")
-                .append(HtmlUtils.htmlEscape(message))
-                .append("</li>");
-        });
-
-        html.append("</ul></body></html>");
-        return html.toString();
-    }
+  }
 }
