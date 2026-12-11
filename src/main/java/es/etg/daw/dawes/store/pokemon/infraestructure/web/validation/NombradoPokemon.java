@@ -15,14 +15,10 @@ import jakarta.validation.Payload;
 @Documented
 
 public @interface NombradoPokemon {
-    //Definimos el mensaje por defecto
     String message() default "{es.etg.daw.dawes.store.pokemon.infraestructure.web.validation.NombradoPokemon}";
 
-    //Permite agrupar validaciones. Es útil cuando quieres validar solo un subconjunto de reglas 
-    //(por ejemplo, validar un pokemon para "Creación" vs. para "Actualización"). 
-    //El valor por defecto es para todos los casos.
+
     Class<?>[] groups() default {};
     
-    //Una propiedad avanzada que permite definir metadatos  o códigos de error específicos al resultado de la validación.
     Class<? extends Payload>[] payload() default {};
 }
