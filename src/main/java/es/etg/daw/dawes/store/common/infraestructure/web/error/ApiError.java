@@ -2,10 +2,7 @@ package es.etg.daw.dawes.store.common.infraestructure.web.error;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * Enumeración para el tratamiento de los mensajes de error
- * ApiError
- */
+
 public enum ApiError {
     VALIDATION   (HttpStatus.BAD_REQUEST,             "error.validation"),
     INTERNAL     (HttpStatus.INTERNAL_SERVER_ERROR,   "error.internal"),
