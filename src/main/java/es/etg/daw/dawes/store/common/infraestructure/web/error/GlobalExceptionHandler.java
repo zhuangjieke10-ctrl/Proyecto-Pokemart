@@ -13,6 +13,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import es.etg.daw.dawes.store.pokemon.domain.error.EntityNotFoundException.EntityNotFoundException;
+
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
 
@@ -48,6 +50,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleGenericException(Exception ex) {
         return buildProblem(ApiError.GENERIC);
     }
+
+    // Error de entidad no encontrada → 404 Not Found
+    @ExceptionHandler(EntityNotFoundException.class)
+public ProblemDetail handleEntityNotFoundException(
+        EntityNotFoundException ex) {
+    return buildProblem(ApiError.POKEMON_NOT_FOUND);
+}
 
     private ProblemDetail buildProblem(ApiError error) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(
