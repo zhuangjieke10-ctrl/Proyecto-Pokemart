@@ -1,4 +1,4 @@
-package es.etg.daw.dawes.store.pokemon.infraestructure.web.mvc.controller;
+package es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.controller;
 
 import java.net.URI;
 import java.util.List;
@@ -15,8 +15,8 @@ import es.etg.daw.dawes.store.pokemon.application.service.EditPokemonService;
 import es.etg.daw.dawes.store.pokemon.application.service.ListPokemonService;
 import es.etg.daw.dawes.store.pokemon.domain.model.Pokemon;
 import es.etg.daw.dawes.store.pokemon.infraestructure.mapper.PokemonMapper;
-import es.etg.daw.dawes.store.pokemon.infraestructure.web.mvc.dto.PokemonRequest;
-import es.etg.daw.dawes.store.pokemon.infraestructure.web.mvc.dto.PokemonResponse;
+import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonRequest;
+import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -48,12 +48,10 @@ public class PokemonController {
     private final EditPokemonService editPokemonService;
 
     private final PokemonMapper pokemonMapper;
-    
-
 
     @Operation(
-            summary = "Listar todos los Pokémon",
-            description = "Devuelve el listado completo de Pokémon disponibles en la tienda."
+        summary = "Listar todos los Pokémon",
+        description = "Devuelve el listado completo de Pokémon disponibles en la tienda."
     )
     @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Listado de Pokémon obtenido correctamente")
@@ -93,7 +91,6 @@ public class PokemonController {
         return ResponseEntity.created(location).body(response);
     }
 
-
     @Operation(
             summary = "Elimina un Pokémon",
             description = "Elimina a un Pokémon seleccionado con el ID de la tienda."
@@ -107,7 +104,6 @@ public class PokemonController {
         deletePokemonService.delete(id);
         return ResponseEntity.noContent().build();
     }
-
 
     @Operation(
         summary = "Modifica un Pokémon",

@@ -9,11 +9,15 @@ import java.util.Map;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-@RestControllerAdvice 
+import es.etg.daw.dawes.store.common.domain.error.EntityNotFoundException;
+
+@RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
@@ -37,21 +41,37 @@ public class GlobalExceptionHandler {
         return pd;
     }
 
-    //Error de NullPointerException → 500 
+    // Entidad no encontrada (PokemonNotFoundException y las de otros slices) → 404
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ProblemDetail handleNotFound(EntityNotFoundException ex) {
+        return buildProblem(ApiError.NOT_FOUND, ex.getMessage());
+    }
+
+    // JSON mal formado o parámetro con tipo incorrecto (p. ej. id no numérico) → 400
+    @ExceptionHandler({ HttpMessageNotReadableException.class,
+                        MethodArgumentTypeMismatchException.class })
+    public ProblemDetail handleBadRequest(Exception ex) {
+        return buildProblem(ApiError.BAD_REQUEST);
+    }
+
+    // NullPointerException → 500
     @ExceptionHandler(NullPointerException.class)
-    public ProblemDetail nullPointerHandler(NullPointerException nfe) {
+    public ProblemDetail handleNullPointer(NullPointerException ex) {
         return buildProblem(ApiError.INTERNAL);
     }
 
-    // Otros errores → 500 
+    // Cualquier otro error no controlado → 500
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGenericException(Exception ex) {
         return buildProblem(ApiError.GENERIC);
     }
 
     private ProblemDetail buildProblem(ApiError error) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
-                error.getStatus(), getMessage(error.getDetailKey()));
+        return buildProblem(error, getMessage(error.getDetailKey()));
+    }
+
+    private ProblemDetail buildProblem(ApiError error, String detail) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(error.getStatus(), detail);
         pd.setTitle(getMessage(error.getTitleKey()));
         pd.setProperty("timestamp", LocalDateTime.now());
         return pd;

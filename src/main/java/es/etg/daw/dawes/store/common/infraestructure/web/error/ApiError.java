@@ -6,8 +6,10 @@ import org.springframework.http.HttpStatus;
 public enum ApiError {
     VALIDATION   (HttpStatus.BAD_REQUEST,             "error.validation"),
     INTERNAL     (HttpStatus.INTERNAL_SERVER_ERROR,   "error.internal"),
-    GENERIC      (HttpStatus.INTERNAL_SERVER_ERROR,   "error.generic");
-
+    GENERIC      (HttpStatus.INTERNAL_SERVER_ERROR,   "error.generic"),
+    NOT_FOUND    (HttpStatus.NOT_FOUND,               "error.notfound"),
+    BAD_REQUEST  (HttpStatus.BAD_REQUEST,             "error.badrequest");
+    
     private static final String TITLE_SUFFIX  = ".title";
     private static final String DETAIL_SUFFIX = ".detail";
 

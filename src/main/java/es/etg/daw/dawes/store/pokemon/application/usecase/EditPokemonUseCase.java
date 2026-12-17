@@ -28,10 +28,6 @@ public class EditPokemonUseCase {
     pokemon.setTipo(command.tipo());
 
     return pokemonRepository.save(pokemon);
- 
-    
-
-    
     }
 }
 

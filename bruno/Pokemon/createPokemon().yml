@@ -1,6 +1,7 @@
 info:
-  name: createPokemon()+
+  name: createPokemon()
   type: http
+  seq: 1
 
 http:
   method: POST

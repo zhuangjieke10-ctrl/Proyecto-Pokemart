@@ -1,5 +1,7 @@
 package es.etg.daw.dawes.store.pokemon.domain.error.EntityNotFoundException;
 
+import es.etg.daw.dawes.store.common.domain.error.EntityNotFoundException;
+
 public class PokemonNotFoundException extends EntityNotFoundException{
     
     public static final String ENTIDAD = "Pokemon";

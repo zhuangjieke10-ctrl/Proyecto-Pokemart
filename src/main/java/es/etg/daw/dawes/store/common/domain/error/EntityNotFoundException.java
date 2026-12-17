@@ -1,4 +1,4 @@
-package es.etg.daw.dawes.store.pokemon.domain.error.EntityNotFoundException;
+package es.etg.daw.dawes.store.common.domain.error;
 
 public class EntityNotFoundException extends RuntimeException{
 
