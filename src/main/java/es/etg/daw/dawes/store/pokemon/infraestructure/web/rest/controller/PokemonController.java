@@ -1,4 +1,4 @@
-package es.etg.daw.dawes.store.pokemon.infraestructure.web.mvc.controller;
+package es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.controller;
 
 import java.net.URI;
 import java.util.List;
@@ -15,8 +15,8 @@ import es.etg.daw.dawes.store.pokemon.application.service.EditPokemonService;
 import es.etg.daw.dawes.store.pokemon.application.service.ListPokemonService;
 import es.etg.daw.dawes.store.pokemon.domain.model.Pokemon;
 import es.etg.daw.dawes.store.pokemon.infraestructure.mapper.PokemonMapper;
-import es.etg.daw.dawes.store.pokemon.infraestructure.web.mvc.dto.PokemonRequest;
-import es.etg.daw.dawes.store.pokemon.infraestructure.web.mvc.dto.PokemonResponse;
+import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonRequest;
+import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
