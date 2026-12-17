@@ -1,0 +1,23 @@
+info:
+  name: applyTypeDiscount()
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/promotions/type-discount"
+  body:
+    type: json
+    data: |-
+      {
+          "tipo": "Fuego",
+          "descuento": 20
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

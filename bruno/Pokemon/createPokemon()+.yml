@@ -1,17 +1,17 @@
 info:
   name: createPokemon()+
   type: http
-  seq: 1
 
 http:
   method: POST
-  url: "{{baseUrl}}/api/v1/promotions/type-discount"
+  url: "{{baseUrl}}/api/v1/pokemons"
   body:
     type: json
     data: |-
       {
-          "tipo": "hib",
-          "descuento": 20
+        "nombre": "Pikachu",
+        "tipo": "Eléctrico",
+        "precio": 60
       }
   auth: inherit
 
