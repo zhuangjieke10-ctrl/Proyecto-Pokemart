@@ -15,8 +15,8 @@ public class ApplyTypeDiscountService {
     private final ApplyTypeDiscountUseCase applyTypeDiscountUseCase;
 
     public List<PokemonResponse> applyDiscount(
-            ApplyTypeDiscountCommand comando) {
+            ApplyTypeDiscountCommand comando, List<Integer> fallidos) {
 
-        return applyTypeDiscountUseCase.apply(comando);
+        return applyTypeDiscountUseCase.apply(comando, fallidos);
     }
 }

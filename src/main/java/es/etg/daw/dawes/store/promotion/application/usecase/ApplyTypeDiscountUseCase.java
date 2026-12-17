@@ -3,6 +3,7 @@ package es.etg.daw.dawes.store.promotion.application.usecase;
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonRequest;
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonResponse;
 import es.etg.daw.dawes.store.promotion.application.command.ApplyTypeDiscountCommand;
+import es.etg.daw.dawes.store.promotion.domain.error.PokemonUpdateException;
 import es.etg.daw.dawes.store.promotion.domain.model.DiscountPolicy;
 import es.etg.daw.dawes.store.promotion.domain.repository.PokemonCatalogRepository;
 
@@ -16,7 +17,7 @@ public class ApplyTypeDiscountUseCase {
     private PokemonCatalogRepository pokemonCatalogRepository;
 
     public List<PokemonResponse> apply(
-            ApplyTypeDiscountCommand comando) {
+            ApplyTypeDiscountCommand comando, List<Integer> fallidos) {
 
         List<PokemonResponse> resultado = new ArrayList<>();
 
@@ -41,10 +42,14 @@ public class ApplyTypeDiscountUseCase {
                     nuevoPrecio
             );
 
-            resultado.add(
-                    pokemonCatalogRepository.update(
-                            p.id(), updatedRequest)
-            );
+            try {
+                resultado.add(
+                        pokemonCatalogRepository.update(
+                                p.id(), updatedRequest)
+                );
+            } catch (PokemonUpdateException ex) {
+                fallidos.add(p.id());
+            }
         }
 
         return resultado;

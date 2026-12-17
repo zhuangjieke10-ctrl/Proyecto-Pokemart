@@ -2,6 +2,7 @@ package es.etg.daw.dawes.store.promotion.infraestructure.client;
 
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonRequest;
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonResponse;
+import es.etg.daw.dawes.store.promotion.domain.error.PokemonUpdateException;
 import es.etg.daw.dawes.store.promotion.domain.repository.PokemonCatalogRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -9,7 +10,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Repository;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 @Repository
@@ -66,15 +66,12 @@ public class RestClientPokemonCatalogRepository implements PokemonCatalogReposit
                 .uri(POKEMONS_PATH + "/{id}", id)
                 .body(request)
                 .retrieve()
-                .onStatus(status -> status.value() == 404, (req, response) -> {
-                    byte[] bodyBytes = response.getBody().readAllBytes();
-                    throw HttpClientErrorException.create(
-                            response.getStatusCode(),
-                            "Pokémon no encontrado con id=" + id,
-                            response.getHeaders(),
-                            bodyBytes,
-                            StandardCharsets.UTF_8);
-                })
+                .onStatus(status -> status.value() == 400 || status.value() == 404,
+                        (req, response) -> {
+                            throw new PokemonUpdateException(
+                                    "Error al actualizar Pokémon id=" + id + ": "
+                                            + readBody(response.getBody().readAllBytes()));
+                        })
                 .onStatus(HttpStatusCode::isError, (req, response) -> {
                     throw new IllegalStateException(
                             "Error al actualizar Pokémon id=" + id + ": "

@@ -4,6 +4,7 @@ import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonRespon
 import es.etg.daw.dawes.store.promotion.application.command.ApplyTypeDiscountCommand;
 import es.etg.daw.dawes.store.promotion.application.service.ApplyTypeDiscountService;
 import es.etg.daw.dawes.store.promotion.infraestructure.mapper.PromotionMapper;
+import es.etg.daw.dawes.store.promotion.infraestructure.web.rest.dto.PromotionResponse;
 import es.etg.daw.dawes.store.promotion.infraestructure.web.rest.dto.TypeDiscountRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +40,7 @@ public class PromotionController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Descuento aplicado correctamente"
+                    description = "Campaña procesada con resumen de resultados"
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -46,15 +48,26 @@ public class PromotionController {
             )
     })
     @PostMapping("/type-discount")
-    public ResponseEntity<List<PokemonResponse>> applyTypeDiscount(
+    public ResponseEntity<PromotionResponse> applyTypeDiscount(
             @Valid @RequestBody TypeDiscountRequest request) {
 
         ApplyTypeDiscountCommand comando =
                 promotionMapper.toCommand(request);
 
-        List<PokemonResponse> updated =
-                applyTypeDiscountService.applyDiscount(comando);
+        List<Integer> fallidos = new ArrayList<>();
 
-        return ResponseEntity.ok(updated);
+        List<PokemonResponse> updated =
+                applyTypeDiscountService.applyDiscount(comando, fallidos);
+
+        List<Integer> actualizados = updated.stream()
+                .map(PokemonResponse::id)
+                .toList();
+
+        PromotionResponse response = promotionMapper.toResponse(
+                request, actualizados.size(), fallidos.size(),
+                actualizados, fallidos
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
