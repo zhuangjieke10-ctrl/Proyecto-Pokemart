@@ -1,10 +1,11 @@
 info:
   name: putPokemon()
   type: http
+  seq: 1
 
 http:
   method: PUT
-  url: "{{baseUrl}}/api/v1/pokemons/1"
+  url: "{{baseUrl}}/api/v1/pokemons/4"
   body:
     type: json
     data: |-
