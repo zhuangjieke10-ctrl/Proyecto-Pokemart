@@ -2,8 +2,6 @@ package es.etg.daw.dawes.store.promotion.infraestructure.config;
 
 import es.etg.daw.dawes.store.promotion.application.usecase.ApplyTypeDiscountUseCase;
 import es.etg.daw.dawes.store.promotion.domain.repository.PokemonCatalogRepository;
-import es.etg.daw.dawes.store.promotion.infraestructure.web.rest.dto.PromotionResponse;
-
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -16,25 +14,15 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class PromotionConfig {
 
-    public static final String POKEMON_REST_CLIENT = "pokemonRestClient";
-
-    private static final String BASE_URL_PROPERTY = "store.pokemon-api.base-url";
-    private static final String DEFAULT_BASE_URL = "http://localhost:8080";
-    private static final String BASE_URL_EXPRESSION =
-            "${" + BASE_URL_PROPERTY + ":" + DEFAULT_BASE_URL + "}";
-
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
-    private static final Duration READ_TIMEOUT = Duration.ofSeconds(5);
-
-    @Bean(POKEMON_REST_CLIENT)
+    @Bean("pokemonRestClient")
     public RestClient pokemonRestClient(
             RestClient.Builder builder,
-            // este valor lo leemos del application.properties, si no existe, se usa el valor por defecto
-            @Value(BASE_URL_EXPRESSION) String baseUrl) {
+            //este valor lo leemos del application.propertes, si no existe, se usa el valor por defecto
+            @Value("${store.pokemon-api.base-url:http://localhost:8080}") String baseUrl) {
 
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
-        requestFactory.setReadTimeout(READ_TIMEOUT);
+        requestFactory.setConnectTimeout(Duration.ofSeconds(3));
+        requestFactory.setReadTimeout(Duration.ofSeconds(5));
 
         return builder
                 .baseUrl(baseUrl)

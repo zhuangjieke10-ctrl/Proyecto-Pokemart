@@ -2,6 +2,7 @@ package es.etg.daw.dawes.store.promotion.infraestructure.web.rest.controller;
 
 import es.etg.daw.dawes.store.pokemon.infraestructure.web.rest.dto.PokemonResponse;
 import es.etg.daw.dawes.store.promotion.application.command.ApplyTypeDiscountCommand;
+import es.etg.daw.dawes.store.promotion.application.result.PromotionResult;
 import es.etg.daw.dawes.store.promotion.application.service.ApplyTypeDiscountService;
 import es.etg.daw.dawes.store.promotion.infraestructure.mapper.PromotionMapper;
 import es.etg.daw.dawes.store.promotion.infraestructure.web.rest.dto.PromotionResponse;
@@ -28,34 +29,27 @@ import org.springframework.web.bind.annotation.RestController;
 )
 public class PromotionController {
 
-    private final String MSG_SUMMARY = "Aplicar descuento por tipo de Pokémon";
-    private final String MSG_DESCRIPTION = "Consulta el catálogo mediante RestClient, rebaja el precio de los Pokémon del tipo indicado y actualiza cada recurso.";
+        private final ApplyTypeDiscountService applyTypeDiscountService;
+        private final PromotionMapper promotionMapper;
 
-    private final String CODE_EXITO = "200";
-    private final String CODE_ERROR = "400";
-
-    private final String MSG_DESCRIPTION_CODE_EXITO = "Descuento aplicado correctamente";
-    private final String MSG_DESCRIPTION_CODE_ERROR = "Datos de entrada inválidos";
-
-    private final String URI_POST = "/type-discount";
-
-    private final ApplyTypeDiscountService applyTypeDiscountService;
-    private final PromotionMapper promotionMapper;
-
-    @Operation(
-            summary = MSG_SUMMARY,
-            description = MSG_DESCRIPTION
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = CODE_EXITO, description = MSG_DESCRIPTION_CODE_EXITO),
-            @ApiResponse(responseCode = CODE_ERROR, description = MSG_DESCRIPTION_CODE_ERROR)
-    })
-        @PostMapping(URI_POST)
+        @Operation(
+                summary = "Aplicar descuento por tipo de Pokémon",
+                description = "Consulta el catálogo mediante RestClient, rebaja el precio de los Pokémon del tipo indicado y actualiza cada recurso."
+        )
+        @ApiResponses({
+                @ApiResponse(responseCode = "200", description = "Descuento aplicado correctamente"),
+                @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos")
+        })
+        @PostMapping("/type-discount")
         public ResponseEntity<PromotionResponse> applyTypeDiscount(
                 @Valid @RequestBody TypeDiscountRequest request) {
 
         ApplyTypeDiscountCommand comando = promotionMapper.toCommand(request);
-        int afectados = applyTypeDiscountService.applyDiscount(comando).size();
 
-        return ResponseEntity.ok(promotionMapper.toResponse(comando, afectados));        }
+        PromotionResult resultado = applyTypeDiscountService.applyDiscount(comando);
+
+        PromotionResponse response = promotionMapper.toResponse(resultado);
+
+        return ResponseEntity.ok(response);
+        }
 }

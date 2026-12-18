@@ -1,14 +1,25 @@
 package es.etg.daw.dawes.store.promotion.infraestructure.mapper;
 
 import es.etg.daw.dawes.store.promotion.application.command.ApplyTypeDiscountCommand;
+import es.etg.daw.dawes.store.promotion.application.result.PromotionResult;
 import es.etg.daw.dawes.store.promotion.infraestructure.web.rest.dto.PromotionResponse;
 import es.etg.daw.dawes.store.promotion.infraestructure.web.rest.dto.TypeDiscountRequest;
-import org.mapstruct.Mapper;
+import org.springframework.stereotype.Component;
 
-@Mapper(componentModel = "spring")
-public interface PromotionMapper {
+@Component
+public class PromotionMapper {
 
-    ApplyTypeDiscountCommand toCommand(TypeDiscountRequest request);
+    public ApplyTypeDiscountCommand toCommand(TypeDiscountRequest request) {
+        return new ApplyTypeDiscountCommand(
+                request.tipo(),
+                request.descuento()
+        );
+    }
 
-    PromotionResponse toResponse(ApplyTypeDiscountCommand comando, int pokemonAfectados);
+    public PromotionResponse toResponse(PromotionResult result) {
+        return new PromotionResponse(
+            result.actualizados(),
+            result.fallidos()
+        );
+    }
 }
